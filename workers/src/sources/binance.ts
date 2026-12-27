@@ -1,11 +1,12 @@
 // Binance Public API —— 覆盖加密货币（对 USDT 报价）。
-// 源站：https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
+// 源站：https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT
+// （用 binance.vision 公开行情域名：api.binance.com 对 Cloudflare Workers 出口 IP 返回 451）
 //
 // 对应 BeeAssets `symbol = 'BTC'` 会自动拼成 `BTCUSDT`。
 
 import type { AssetCategory, Quote } from '../shape.js';
 
-const ENDPOINT = 'https://api.binance.com/api/v3/ticker/24hr';
+const ENDPOINT = 'https://data-api.binance.vision/api/v3/ticker/24hr';
 
 interface BinanceTicker24hr {
   symbol: string;
