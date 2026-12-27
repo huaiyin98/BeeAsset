@@ -19,6 +19,19 @@ export async function fetchBinanceQuote(
   symbol: string,
   category: AssetCategory,
 ): Promise<Quote> {
+  try {
+    return await fetchBinanceQuoteInner(symbol, category);
+  } catch (e) {
+    // Binance 对 Cloudflare Workers 出口 IP 返回 451/403 → 退到 Coinbase 现货价
+    console.error('binance quote failed, trying coinbase', e);
+    return await fetchCoinbaseQuote(symbol, category);
+  }
+}
+
+async function fetchBinanceQuoteInner(
+  symbol: string,
+  category: AssetCategory,
+): Promise<Quote> {
   // BeeAssets 传 symbol='BTC'，转成 Binance 的 'BTCUSDT' 对
   const pair = symbol.toUpperCase().endsWith('USDT')
     ? symbol.toUpperCase()
@@ -49,5 +62,34 @@ export async function fetchBinanceQuote(
     dayChangePercent: body.priceChangePercent,
     fetchedAt: new Date().toISOString(),
     source: 'binance',
+  };
+}
+
+async function fetchCoinbaseQuote(
+  symbol: string,
+  category: AssetCategory,
+): Promise<Quote> {
+  const url = `https://api.coinbase.com/v2/prices/${encodeURIComponent(
+    symbol.toUpperCase(),
+  )}-USD/spot`;
+
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`coinbase_http_${res.status}`);
+  }
+
+  const body = (await res.json()) as { data?: { amount?: string } };
+  const amount = body.data?.amount;
+  if (!amount) {
+    throw new Error('coinbase_no_price');
+  }
+
+  return {
+    symbol,
+    category,
+    price: amount,
+    currency: 'USD',
+    fetchedAt: new Date().toISOString(),
+    source: 'coinbase',
   };
 }

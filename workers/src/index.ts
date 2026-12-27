@@ -45,25 +45,6 @@ export default {
         return handleFx(request, env);
       case '/fx-history':
         return handleFxHistory(request, env);
-      case '/__probe': {
-        const urls = [
-          'https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT',
-          'https://api.bybit.com/v5/market/tickers?category=spot&symbol=BTCUSDT',
-          'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true',
-          'https://api.coinbase.com/v2/prices/BTC-USD/spot',
-          'https://api.kraken.com/0/public/Ticker?pair=XBTUSD',
-        ];
-        const out: Record<string, string> = {};
-        for (const u of urls) {
-          try {
-            const r = await fetch(u);
-            out[new URL(u).host] = String(r.status);
-          } catch (e) {
-            out[new URL(u).host] = 'ERR ' + (e instanceof Error ? e.message : String(e));
-          }
-        }
-        return Response.json(out);
-      }
       default:
         return errorResponse('not_found', 404);
     }

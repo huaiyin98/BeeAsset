@@ -17,6 +17,7 @@ export type PriceSource =
   | 'coingecko'
   | 'eastmoney'
   | 'metal'
+  | 'coinbase'
   | 'manual';
 
 export interface Quote {
